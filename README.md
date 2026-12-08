@@ -47,16 +47,38 @@ The [final OpenAI run](evaluation/openai_results.json) averaged **1.57 seconds p
 
 One useful failure case contained both a **Total** and a **Total Due**. The model originally picked a real number from the invoice with the wrong meaning. The prompt was refined to prioritize the amount payable, and the review screen still lets users correct it.
 
-## Run locally
+## Run the private demo with Docker
 
-Prerequisites include Python 3.10+, an OpenAI API key with access to the configured model, and a PostgreSQL database with the app schema. The original demo uses Supabase. The repository currently has no schema migration, so a new database needs the `vendors`, `invoices`, and `payments` tables, invoice uniqueness constraint, and payment trigger before the persistence flows can run.
+Docker Compose starts Streamlit, FastAPI with Tesseract, and a fresh PostgreSQL database with its own named volume. The demo uses OpenAI for extraction and chat. The database has no published port, and the web ports bind to localhost.
+
+From the repository root, copy the example settings:
+
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_hex(24))"
+```
+
+Set `DEMO_DB_PASSWORD` in `.env` to the generated value, and set `OPENAI_API_KEY` to your key. Start the stack:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Open [Streamlit](http://127.0.0.1:8501) and [FastAPI docs](http://127.0.0.1:8000/docs). Stop the stack with `docker compose down`. Demo records persist in the named volume. The bootstrap schema is applied when the volume is first initialized.
+
+See [private hosting and smoke checks](docs/private-demo.md) for the remote access steps and a synthetic demo walkthrough.
+
+## Run without Docker
+
+Prerequisites include Python 3.10+, an OpenAI API key with access to the configured model, and a PostgreSQL database with the app schema. Use [the bootstrap SQL](db/schema.sql) on an empty demo database. Existing installations can use their current schema.
 
 From the repository root, in PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install fastapi uvicorn python-multipart pydantic pdfplumber pytesseract pillow openai python-dotenv sqlalchemy "psycopg[binary]" streamlit requests
+python -m pip install -r requirements-backend.txt -r requirements-frontend.txt
 ```
 
 Create a local `.env` file with placeholder values replaced:
@@ -66,7 +88,7 @@ OPENAI_API_KEY=your_openai_api_key
 DATABASE_URL=postgresql://user:password@host:5432/postgres
 ```
 
-Install the Tesseract executable separately if you want to process scanned PDFs. The parser currently uses `C:\Program Files\Tesseract-OCR\tesseract.exe`. If your installation is elsewhere, update the path in `app/pdf_parser.py`.
+Install Tesseract to process scanned PDFs. The parser discovers it on PATH and also checks the default Windows install location. Set `TESSERACT_CMD` for a custom executable path. Set `DATABASE_SSLMODE=disable` only for a trusted local database that lacks TLS. Hosted PostgreSQL defaults to `require`. Streamlit uses `API_BASE_URL` when set and localhost otherwise.
 
 Start the backend and frontend in separate terminals with the virtual environment activated:
 
@@ -89,13 +111,12 @@ Open the [Streamlit app](http://127.0.0.1:8501) or [FastAPI docs](http://127.0.0
 
 ### Reproduce the benchmark
 
-Run from the repository root. The evaluator currently expects `ground_truth.json` in that directory and writes a new `evaluation_results.json` there:
+Run from the repository root. The evaluator reads `evaluation/ground_truth.json` and writes `evaluation/latest_results.json`. The saved benchmark reports stay available for comparison.
 
 ```powershell
-Copy-Item evaluation/ground_truth.json ground_truth.json
 python evaluate.py
 ```
 
 ## Project status
 
-The current version is a local portfolio MVP. The next milestone is to package FastAPI, Streamlit, and Tesseract with Docker Compose, verify the end-to-end workflow with synthetic data, and deploy a demo. Authentication, persistent chat context, and document retrieval are planned. The current assistant answers structured invoice questions through SQL tool calls.
+The current version is a portfolio MVP with a Docker Compose setup for local or private hosting. Access control within the application, persistent chat context, and document retrieval are planned. The current assistant answers structured invoice questions through SQL tool calls.
