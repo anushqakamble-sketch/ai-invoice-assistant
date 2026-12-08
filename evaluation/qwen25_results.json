@@ -1,0 +1,31 @@
+{
+    "total_invoices": 5,
+    "correct_invoices": 3,
+    "failed_invoices": 0,
+    "total_fields": 20,
+    "correct_fields": 18,
+    "field_level_accuracy": 90.0,
+    "invoice_level_accuracy": 60.0,
+    "field_specific_accuracy": {
+        "vendor_name": {
+            "correct": 4,
+            "total": 5,
+            "accuracy": 80.0
+        },
+        "invoice_number": {
+            "correct": 5,
+            "total": 5,
+            "accuracy": 100.0
+        },
+        "total_amount": {
+            "correct": 4,
+            "total": 5,
+            "accuracy": 80.0
+        },
+        "due_date": {
+            "correct": 5,
+            "total": 5,
+            "accuracy": 100.0
+        }
+    }
+}

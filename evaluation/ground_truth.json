@@ -1,0 +1,32 @@
+{
+    "Slices Invoices.pdf": {
+        "vendor_name": "DEMO - Sliced Invoices",
+        "invoice_number": "INV-3337",
+        "total_amount": 93.50,
+        "due_date": "2016-01-31"
+    },
+    "Power Up.pdf": {
+        "vendor_name": "POWER UP",
+        "invoice_number": "76-871101",
+        "total_amount": 483.00,
+        "due_date": null
+    },
+    "Vendor Name.pdf": {
+        "vendor_name": "Vendor Name",
+        "invoice_number": "4",
+        "total_amount": 567.50,
+        "due_date": null
+    },
+    "Northwind Industrial Supply.pdf": {
+        "vendor_name": "Northwind Industrial Supply Co.",
+        "invoice_number": "INV-2026-004817",
+        "total_amount": 23778.03,
+        "due_date": "2026-12-30"
+    },
+    "Union Stores.pdf": {
+        "vendor_name": "Union Stores",
+        "invoice_number": "012345",
+        "total_amount": 1430.00,
+        "due_date": null
+    }
+}
