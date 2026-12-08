@@ -22,5 +22,5 @@ engine = create_engine(
     pool_pre_ping=True,
     pool_size=5,
     max_overflow=2,
-    connect_args={"sslmode": "require"}
+    connect_args={"sslmode": os.getenv("DATABASE_SSLMODE", "require")}
 )

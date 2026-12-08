@@ -1,13 +1,15 @@
+import os
+from pathlib import Path
+
 import pdfplumber
 import pytesseract
 
-
-import pdfplumber
-import pytesseract
-
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+tesseract_command = os.getenv("TESSERACT_CMD")
+windows_default = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+if tesseract_command:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_command
+elif os.name == "nt" and windows_default.is_file():
+    pytesseract.pytesseract.tesseract_cmd = str(windows_default)
 
 def extract_text(
     file_path: str,

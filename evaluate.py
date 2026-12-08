@@ -1,10 +1,13 @@
 import json
 import time
+from pathlib import Path
 
 from app.pdf_parser import extract_text
 from app.invoice_extractor import extract_invoice_details
 
-with open("ground_truth.json", "r", encoding="utf-8") as file:
+project_root = Path(__file__).resolve().parent
+evaluation_dir = project_root / "evaluation"
+with (evaluation_dir / "ground_truth.json").open(encoding="utf-8") as file:
     data = json.load(file)
 
 correct_fields = 0
@@ -19,7 +22,7 @@ processing_times = []
 evaluation_start = time.perf_counter()
 
 for filename, expected in data.items():
-    file_path = f"sample_invoices/{filename}"
+    file_path = str(project_root / "sample_invoices" / filename)
 
     start_time = time.perf_counter()
 
@@ -168,7 +171,8 @@ report = {
     }
 }
 
-with open("evaluation_results.json", "w", encoding="utf-8") as file:
+output_path = evaluation_dir / "latest_results.json"
+with output_path.open("w", encoding="utf-8") as file:
     json.dump(report, file, indent=4)
 
-print("\nEvaluation report saved to evaluation_results.json")
+print(f"\nEvaluation report saved to {output_path}")
